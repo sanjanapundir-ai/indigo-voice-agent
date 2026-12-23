@@ -1,0 +1,6 @@
+The call is complete only if one of these is true:
+1. The new flight and seat, or the refund amount and refund number, were read out AND the passenger said they need nothing else.
+2. The passenger clearly said goodbye or asked to end the call.
+3. It is the wrong person and the agent has apologised.
+4. The agent has said the request is registered and a human agent will contact the passenger, and has said goodbye.
+The call is NOT complete while a tool is running, or while the agent is waiting for a PNR, a last name, a choice or a yes.
