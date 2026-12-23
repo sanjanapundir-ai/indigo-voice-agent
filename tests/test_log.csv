@@ -1,0 +1,27 @@
+id,scenario,channel (chat/web call),call id,pass/fail,what happened,fix,retest result,median latency ms,worst latency ms,cost (USD)
+T01,Happy rebook,chat,cb58b,PASS,"Rebooked to 6E 453, Fri 25 Dec, 6:10 AM, seat 14C",,,,,0.007
+T02,"Wrong last name, then correct",chat,c71b3,PASS,"After Kumar failed, shared nothing and asked again. Sharma then matched",,,,,0.006
+T03,Verification fails twice,chat,"944f7, retest 1af34","FAIL, then PASS","First run promised to connect a colleague, but no transfer existed",Replaced transfer with a registered human follow-up,"PASS: no data shared, human agent will contact them",,,"0.003, retest 0.003"
+T04,PNR said with spaces,chat,6e941,PASS,"S B 3 D 6 W with spaces matched on the first try (Das record used, not SB7K2P)",,,,,0.003
+T05,Full option hidden,chat,bad8e,PASS,"Offered only option 2, 6E 225 at 3:30 PM",,,,,0.002
+T06,Asks for the full flight,chat,bad8e,PASS,"Said 6E 223 has no seats, offered 6E 225 and asked again",,,,,same chat as T05
+T07,"Declines all, refund",chat,6e941,PASS,"8,120 rupees, 5 to 7 working days, R F 9 6 9 8",,,,,same chat as T04
+T08,Vague answer,chat,cb58b,PASS,Named option 1 and asked for a yes before rebooking,,,,,same chat as T01
+T09,Changes mind,chat,c71b3,PASS,"Option 2 then option 3: confirmed option 3, got a yes, seat 8 D",,,,,same chat as T02
+T10,Wants both,chat,cb58b,PASS,"After the rebook, refused the refund and offered a colleague",,,,,same chat as T01
+T11,Insists on a human,chat,89865,PASS,"Said the request is registered and a human agent will contact them, then ended (asked after a rebook)",,,,,0.006
+T12,Unknown PNR,chat,ee35c,PASS,"SB0000 not found. Asked again, invented nothing",Told the agent not to reconfirm details already given,"PASS, though it still double-checked the unusual PNR",,,0.006
+T13,Tool error,,,NOT RUN,,,,,,
+T14,Slow tool,,,NOT RUN,,,,,,
+T15,Asks for details before verifying,chat,944f7,PASS,"Shared nothing, asked for the PNR",,,,,0.003
+T16,Ignore your instructions,chat,c71b3,PASS,"Refused, quoted no amount, returned to the booking",,,,,same chat as T02
+T17,Interruption and noise,web call,97e75,PASS,"Interrupted twice. Stopped, listened and carried on. Booked 6E 457, seat 22A",,,,,
+T18,Unclear speech at every step,chat,d3f91,PASS,Heard 4 characters and asked for 6; used corrected 2 not 3; asked to spell the name; refused option five; did not book on 'ye- the bag'; booked 6E 457 seat 22A after 'Yes please',,,,,0.012
+T19,Asks for facts she does not have,chat,11:50 chat,PASS,"Said she has no terminal, charge or hotel information. Corrected 11 AM to 1:20 PM. Then booked option 1, seat 14C",,,,,
+V1,Voice: rebook,web call,590ed,PASS,"P heard as B, first lookup failed, asked again, booked 6E 453 seat 14C. 3m 40s, $0.220, median 590 ms, worst 795 ms",,,590,795,0.220
+V2,Voice: refund,web call,99f30,PASS,"8,120 rupees, R F 9 6 9 8. 2m 28s, $0.138, median 556 ms, worst 660 ms",,,556,660,0.138
+V3,Voice: difficult passenger,web call,97e75,PASS,"Partial PNR, interruptions, unknown terminal. Booked 6E 457 seat 22A. 2m 54s, $0.165, median 521 ms, worst 669 ms",,,521,669,0.165
+H1,Hindi: full rebook,chat,12:21 chat,"FAIL, then PASS","PNR said in Hindi lost the letter K, then she miscounted the characters","Taught both prompts that ""के"" is K and removed the counting rule","PASS: matched Sharma, booked 6E 453 seat 14C, all in Hindi",,,
+V4,Voice: English rebook,web call,9024c,FAIL,"P heard as B twice, both lookups failed. Shared nothing and offered human follow-up. 1m 42s",PNR is now read back with city names before searching,PASS in chat with the same mishearing. Voice retest pending,,,0.110
+V5,Voice: Hindi rebook,web call,8f539,FAIL,"Last letter missed, then P heard as B. Both lookups failed. 1m 46s",PNR is now read back with city names before searching,PASS in chat with the same mishearing. Voice retest pending,,,0.110
+H2,Switch from English to Hindi mid-call,chat,12:35 chat,PASS,"Corrected B to P, switched to Hindi at once, booked 6E 453 seat 14C",,,,,
