@@ -1,0 +1,35 @@
+{
+  "name": "rebook_flight",
+  "description": "Use this only after the passenger chose one option, you read it back, and they said a clear yes. Do not use for maybe or an unclear answer. Never use after refund_booking has succeeded. If the option is full, offer the options listed as available and get a new yes. Never repeat it after an unclear result.",
+  "pre_call_message": "Thank you. I am moving you to that flight now.",
+  "parameters": {
+    "type": "object",
+    "properties": {
+      "pnr": {
+        "type": "string",
+        "description": "The same PNR that get_booking verified on this call."
+      },
+      "option_id": {
+        "type": "string",
+        "description": "The option_id the passenger said yes to, exactly as returned by get_alternative_flights, for example OPT-1."
+      }
+    },
+    "required": [
+      "pnr",
+      "option_id"
+    ]
+  },
+  "key": "custom_task",
+  "value": {
+    "method": "POST",
+    "param": {
+      "pnr": "%(pnr)s",
+      "option_id": "%(option_id)s"
+    },
+    "url": "https://api-production-ace1b4c4.up.railway.app/v1/airline/rebook",
+    "api_token": "Bearer <KEY>",
+    "headers": {
+      "Content-Type": "application/json"
+    }
+  }
+}
