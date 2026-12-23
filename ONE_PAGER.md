@@ -13,14 +13,14 @@ Asha calls a passenger whose IndiGo flight is cancelled. She checks the PNR and 
 | Slowest step (hearing, thinking or speaking) | Thinking, median 432 ms |
 | Voice calls and turns measured | 3 calls, 31 replies |
 
-Reply time is thinking plus first sound. It leaves out transcription (about 40 ms) and the 350 ms pause setting.
+Reply time is thinking plus first sound. It leaves out transcription (about 40 ms) and the pause setting, which was 350 ms then and is 700 ms now so she does not interrupt.
 
 ## Cost per call
 | Item | Amount |
 |---|---|
 | Bolna rate shown for this agent | $0.06 a minute |
 | 3-minute call (estimate) | $0.18, about Rs 16 at Rs 90 to a dollar |
-| Measured voice call | $0.17 average over 3 calls |
+| Measured voice call | $0.19 average over 5 finished calls |
 
 ## Business case (estimates)
 | | Per call |
@@ -34,7 +34,7 @@ At 1 lakh calls a month that is about Rs 20 lakh. A Rs 5 lakh setup is earned ba
 **Buyer:** IndiGo's head of customer support. **Pilot:** four weeks on one route. **Go:** 6 in 10 calls finished without a human and no wrong bookings. **Stop:** any booking changed without a yes, or details shared with the wrong person.
 
 ## Tests
-17 of 19 English test cases passed, 16 in chat and one by voice, after one fix. Not run: a forced tool error and a slow tool. Two later voice calls, one English and one Hindi, failed because P was heard as B. Asha now reads the PNR back with city names. The same mishearing then passed in chat, with a switch from English to Hindi mid-call. A voice retest is pending.
+17 of 19 English test cases passed, 16 in chat and one by voice, after one fix. Not run: a forced tool error and a slow tool. Eight voice calls were tried to the end: five finished, two failed because P was heard as B, and one was cut off by a transcription error. Since then Asha reads the PNR back with city names, noise cancellation is on, and Hindi uses Deepgram. English rebooking and refund then both passed by voice. Hindi has passed in chat; a full Hindi voice call is pending.
 
 ## Known limits
 - The safety rules are in the prompt. IndiGo's own system should enforce them too.

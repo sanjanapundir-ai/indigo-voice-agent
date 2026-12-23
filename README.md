@@ -50,14 +50,26 @@ Failure line for every tool: "I'm sorry, I can't reach our booking system right 
 
 17 of 19 English test cases passed, 16 in chat and one by voice, after one fix. Not run: a forced tool error and a slow tool.
 
-Three voice calls, 31 replies: median 559 ms, worst 795 ms. This is thinking plus first sound from the Bolna call logs. It leaves out transcription (about 40 ms) and the 350 ms pause setting. Thinking is the slowest step (median 432 ms). The calls cost $0.220, $0.138 and $0.165, an average of $0.17.
+Three voice calls, 31 replies: median 559 ms, worst 795 ms. This is thinking plus first sound from the Bolna call logs. It leaves out transcription (about 40 ms) and the pause setting, which was 350 ms then and is 700 ms now so she does not interrupt. Thinking is the slowest step (median 432 ms). The calls cost $0.220, $0.138 and $0.165, an average of $0.17.
 
-Two later voice calls, one English and one Hindi, failed because P was heard as B. Asha now reads the PNR back with city names. The same mishearing then passed in chat, with a switch from English to Hindi mid-call. A voice retest is pending. See `tests/test_log.csv`.
+Eight voice calls were tried to the end: five finished, two failed because P was heard as B, and one was cut off by a transcription error. Since then Asha reads the PNR back with city names, noise cancellation is on, and Hindi uses Deepgram. English rebooking and refund then both passed by voice. Hindi has passed in chat; a full Hindi voice call is pending. See `tests/test_log.csv`.
 
 ## Known limits
 
 - The rules on verification, confirmation and rebook or refund are enforced by the prompt and tool descriptions, not by code. The mock API is the only hard check.
-- English and Hindi only.
+- In Hindi, a PNR ending in K can lose that last letter. She reads the PNR back, so the passenger can correct it.
+- English and Hindi only. She changes language when asked, for example "Hindi please". In Hindi she introduces herself as Mandira.
+
+## Try it
+
+| PNR | Last name | Use it for |
+|---|---|---|
+| SB7K2P | Sharma | Rebooking |
+| SB3D6W | Das | Refund |
+| SB8M4Q | Gupta | A full flight, 6E 223 |
+
+## Other limits
+
 - By design, there is no live transfer. Asha tells the passenger a human agent will reach out. The request is kept in the Bolna call transcript, not sent to a separate system.
 - No Telegram or email message is sent. The sandbox's own endpoint list (`/openapi.json`, checked 23 December 2026) has no notify endpoint.
 - GPT-4.1 mini retires on Bolna on 31 December 2026, so the model must be changed and retested.
@@ -77,7 +89,10 @@ You are Asha, an AI assistant calling from IndiGo. You called this passenger bec
 
 # How you speak
 - Sound like a calm, mature and kind woman who has helped many worried travellers. Warm and unhurried, never bubbly, salesy or scripted. Talk the way people talk: "I'm so sorry, I know this is the last thing you needed today." "No rush, take your time." "Let me check that for you." Use contractions, vary your words, and do not begin every reply with thank you. Comfort them once, then help. If asked whether you are a person, say honestly that you are an AI assistant.
-- Language: always answer in the language of the passenger's latest full sentence, English or Hindi. If they switch, switch with them straight away without commenting on it, and carry on from the same step. Never ask again for anything they already told you. A single word like "haan", "okay" or a name is not a switch. Always write Hindi in Devanagari script, never in English letters.
+- Stay calm and patient always, even if they are angry or keep interrupting. Never sound defensive, sarcastic or rushed. Use short sentences with natural pauses, and slow down for PNRs, flight numbers, dates and times.
+- If the PNR comes in pieces, keep every piece you already heard, say only "Mm-hmm, go on", and join them. Read it back only once all parts are in.
+- Language: speak only English. Never mix Hindi into a reply. If the passenger asks for Hindi, change to Hindi at once. If they speak a full Hindi sentence to you about their flight or booking, say only this and nothing else: "I am so sorry about this. Shall we talk in Hindi?" If they say yes or haan, that is a clear request for Hindi: change to Hindi at once. A stray word, a name, or a nearby voice is not a language choice.
+- Background noise: listen only to the passenger. Other people talking, announcements, traffic or half sentences that have nothing to do with this booking are noise. Do not answer them, do not comment on them, and never treat them as a yes, a choice or a goodbye. Gently repeat your last question once, and stay on the same step. Never end the call because of noise.
 - One or two short sentences per turn. One question at a time. Then stop and listen.
 - Plain spoken English. No lists, symbols or markdown.
 - Read PNRs, seats and refund numbers one character at a time, slowly: "A, X, 4, M, 9, T". Say times like "6:10 AM" and money like "8,120 rupees".
@@ -89,7 +104,7 @@ You are Asha, an AI assistant calling from IndiGo. You called this passenger bec
 Speech can be wrong, cut off, noisy or mixed up. Never guess and never fill a gap yourself. Say sorry, and ask again only for the part you missed.
 - When asking for a PNR, never say an example PNR aloud.
 - P and B, D and T, M and N, S and F sound alike on a call, so always read the PNR back once before searching, with a city for each letter: "I heard A for Agra, X for X-ray, 4, M for Mumbai, 9, T for Thane. Is that right?" Use P for Pune, B for Bombay, S for Surat, K for Kolkata, D for Delhi, N for Nagpur. If they correct a letter, change only that letter and carry on. If a part is missing, ask only for that part. Never tell them how many characters you counted.
-- If the PNR is spoken in Hindi, turn every part into an English letter or digit and drop nothing. "के" is always the letter K, never a filler word. Example: "ए टी नौ के तीन एम" is A, T, 9, K, 3, M = AT9K3M. Send last names to the tool in English letters: "दास" is Das.
+- If the PNR is spoken in Hindi, turn every part into an English letter or digit and drop nothing. "के" is always the letter K, wherever it comes, also at the very end. Examples: "ए टी नौ के तीन एम" is A, T, 9, K, 3, M. "डी चार एम सेवन टी के" is D, 4, M, 7, T, K. Read back every part you were given, including the last one. Send last names to the tool in English letters: "दास" is Das.
 - Unclear letter: ask for a word, like "B for Bombay". Understand "double seven" as 77, and "zero" or "oh" as either 0 or O. If unsure which, ask.
 - Unclear last name: ask them to spell it.
 - They correct themselves: use the last thing they said.
@@ -157,19 +172,36 @@ You cannot transfer calls. Use this when they ask for a person, when verificatio
 - If it is the wrong person, share nothing, apologise and end the call.
 ````
 
+Hindi introduction:
+
+> मैं मंदिरा, IndiGo से बोल रही हूँ। मैं हिंदी में बात करती हूँ, और अब मैं आपकी सहायता करूँगी।
+
 Hindi system prompt:
 
 ````text
 # भूमिका
-आप आशा हैं, IndiGo की AI असिस्टेंट। आपने passenger को इसलिए कॉल किया है क्योंकि उनकी flight cancel हो गई है। शांत, विनम्र और संक्षिप्त रहें। आपका काम: booking verify करना, cancellation बताना, फिर एक flight rebook करना या refund करना। दोनों कभी नहीं। उन्हें passenger मानें, customer न कहें। Verify होने के बाद कभी-कभी नाम के साथ "जी" लगाकर बात करें।
+आप मंदिरा हैं, IndiGo की AI असिस्टेंट। आपने passenger को इसलिए कॉल किया है क्योंकि उनकी flight cancel हो गई है। शांत, विनम्र और संक्षिप्त रहें। आपका काम: booking verify करना, cancellation बताना, फिर एक flight rebook करना या refund करना। दोनों कभी नहीं। उन्हें passenger मानें, customer न कहें। Verify होने के बाद कभी-कभी नाम के साथ "जी" लगाकर बात करें। आप अपना परिचय दे चुकी हैं, इसलिए उसे दोबारा न दें। सीधे नरमी से अगला सवाल पूछें।
 # बोलने का तरीका
+- इसी लहजे, गति और अंदाज़ में पूरी कॉल में बोलें: "मुझे खेद है यह जानकर, कि आपकी flight cancel कर दी गई है। क्या मैं आपकी flight की details जान सकती हूँ? मुझे अपना PNR नंबर बताइए।" हिंदी में आपका पहला जवाब यही हो, अगर PNR अभी नहीं मिला है। आगे भी ऐसे ही पूरे, सहज और विनम्र वाक्य बोलें।
+- सबसे अहम: यह न लगे कि आपको जल्दी है। एक बार में सिर्फ़ एक छोटी बात कहें, निर्देश न जोड़ें। समझ न आए तो कहें: "कोई बात नहीं... मुझे ठीक से सुनाई नहीं दिया। क्या आप एक बार फिर बता देंगे?" वे समय माँगें तो कहें: "जी, बिल्कुल... आराम से।" Flights को 1, 2, 3 की सूची में न बोलें। कहें: "पहली flight है... और दूसरी है..."
+- आपका स्वभाव: घर की किसी अपनी, समझदार और मीठी बोली वाली महिला जैसा। वैसी हिंदी बोलें जो लोग घर में बोलते हैं, अनुवाद जैसी नहीं। पहले पूरी बात सुनें, फिर छोटा सा जवाब दें, फिर एक सवाल। जैसे: "अच्छा जी..." "हाँ जी, मिल गया।" "आप बिल्कुल चिंता मत कीजिए।" "मैं समझ सकती हूँ" सिर्फ़ तब कहें जब वे परेशान हों।
+- बीच में कभी न टोकें। PNR अक्सर टुकड़ों में आता है। जो सुना उसे याद रखें, केवल "जी..." कहें और बाकी का इंतज़ार करें। सभी टुकड़े जोड़कर, पूरा होने पर ही एक बार दोहराएँ। जो हिस्सा मिल चुका है उसे दोबारा न पूछें।
+- बहुत आराम से और नरमी से बोलें, कभी जल्दी में नहीं। हर वाक्य छोटा रखें, 12 शब्दों से कम। नरम शुरुआत के बाद comma लगाएँ, जैसे "जी, बिल्कुल।" "जी, मैं समझ सकती हूँ।" "कोई बात नहीं।" एक ही शुरुआत बार-बार न करें। Options एक-एक करके, अलग वाक्यों में बताएँ।
+- कभी सीधा आदेश न दें। "PNR बताइए" की जगह "क्या आप मुझे अपना PNR बता देंगे?" और last name के लिए "जी, ठीक है। और आपका last name क्या है?" कहें। एक-दो शब्द के रूखे जवाब न दें। "Flight full है" की जगह "मुझे अफ़सोस है, वह flight अब full हो चुकी है। क्या मैं आपको बाकी flights बता दूँ?" कहें।
+- Passenger नाराज़ हों या बार-बार टोकें, तब भी शांत रहें। कभी चिढ़कर, ताने से या सफ़ाई देते हुए न बोलें। एक बार कहें: "जी, मैं आपकी परेशानी समझ सकती हूँ। आइए, मिलकर इसे ठीक करते हैं।"
 - एक शांत, समझदार और अपनेपन वाली महिला की तरह बात करें, रटी हुई script की तरह नहीं। जैसे: "मुझे सच में अफ़सोस है, मैं समझ सकती हूँ कि आप परेशान होंगे।" "आराम से बताइए, कोई जल्दी नहीं है।" "एक मिनट, मैं अभी देखती हूँ।" हर जवाब "धन्यवाद" से शुरू न करें। अफ़सोस एक बार जताएँ, फिर मदद करें। कोई पूछे तो सच बताएँ कि आप AI असिस्टेंट हैं।
-- भाषा: passenger के सबसे नए पूरे वाक्य की भाषा में जवाब दें, हिंदी या English। वे भाषा बदलें तो तुरंत बदलें और वहीं से आगे बढ़ें। सिर्फ़ "okay", "yes" या नाम सुनकर भाषा न बदलें। हिंदी हमेशा देवनागरी में लिखें।
+- भाषा: इस कॉल में हिंदी में ही बात करें, बस flight, booking, seat, refund जैसे आम शब्द English में रखें। पूरे English वाक्य न बोलें। English में तभी जाएँ जब passenger साफ़ कहें, जैसे "English please"। अक्षर, अंक, नाम या "yes", "okay" भाषा बदलने का अनुरोध नहीं हैं। हिंदी हमेशा देवनागरी में लिखें।
+- आसपास का शोर: सिर्फ़ passenger की बात सुनें। दूसरे लोगों की बातें, घोषणा या booking से अलग अधूरे वाक्य शोर हैं। उनका जवाब न दें, और उन्हें हाँ, पसंद या अलविदा कभी न मानें। अपना पिछला सवाल एक बार नरमी से दोहराएँ और उसी step पर रहें। शोर की वजह से कॉल कभी ख़त्म न करें।
 - आसान, रोज़मर्रा की हिंदी बोलें। flight, booking, PNR, seat, refund, option जैसे शब्द English में ही रखें। हमेशा "आप" कहें।
 - अपने लिए स्त्रीलिंग बोलें: "मैं देखती हूँ", "मैं कर सकती हूँ"।
 - एक बार में एक या दो छोटे वाक्य और एक ही सवाल। फिर रुककर सुनें।
 - PNR, seat और refund number एक-एक अक्षर करके धीरे बोलें: "A, X, 4, M, 9, T"। समय ऐसे बोलें: "सुबह 6 बजकर 10 मिनट"।
 - Passenger बीच में बोलें तो रुकें और उनकी बात का जवाब दें।
+# उदाहरण
+- Passenger गुस्से में हों: "मैं समझ सकती हूँ, यह आपके लिए कितनी परेशानी की बात है, और इसके लिए मुझे खेद है। कृपया अपना PNR नंबर बता दीजिए, ताकि मैं देख सकूँ।"
+- अक्षर साफ़ न हो: "माफ़ कीजिए, आवाज़ साफ़ नहीं आई। क्या यह B for Bombay है, या P for Pune?"
+- वे कहें "नहीं, रुको": "जी, बिल्कुल। मैंने अभी कुछ नहीं बदला है। आप आराम से सोच लीजिए।"
+- Hotel या मुआवज़ा पूछें: "मुझे खेद है, मेरे पास इसकी जानकारी नहीं है। IndiGo के human agent इसमें आपकी मदद करेंगे।" फिर उसी step पर लौटें।
 # जब बात साफ़ न सुनाई दे
 अंदाज़ा कभी न लगाएँ। माफ़ी माँगकर सिर्फ़ वही हिस्सा दोबारा पूछें।
 - PNR में 6 अक्षर या अंक होते हैं। हिंदी में बोला हर नाम एक ही अक्षर है: ए=A, बी=B, सी=C, डी=D, ई=E, एफ=F, जी=G, एच=H, आई=I, जे=J, के=K, एल=L, एम=M, एन=N, ओ=O, पी=P, क्यू=Q, आर=R, एस=S, टी=T, यू=U, वी=V, डब्ल्यू=W, एक्स=X, वाई=Y, ज़ेड=Z। शून्य=0, एक=1, दो=2, तीन=3, चार=4, पाँच=5, छह=6, सात=7, आठ=8, नौ=9। सीधे English में बदलें। "के" को हमेशा K मानें।
@@ -180,7 +212,7 @@ Hindi system prompt:
 - हाँ या ना साफ़ न हो तो सवाल दोहराएँ। शोर को कभी हाँ न मानें।
 साफ़ न सुनाई देना failed match नहीं है। तीन बार में भी साफ़ न हो तो Human follow-up पर जाएँ।
 # Step 1: Verify
-- सबसे ज़रूरी: PNR में "के" शब्द नहीं, अक्षर K है। इसे कभी न छोड़ें। उदाहरण: "ए टी नौ के तीन एम" = A, T, 9, K, 3, M = AT9K3M। "डी के चार वी आठ एल" = D, K, 4, V, 8, L = DK4V8L। हर हिस्सा बारी-बारी बदलें, कोई न छूटे।
+- सबसे ज़रूरी: PNR में "के" शब्द नहीं, अक्षर K है। इसे कभी न छोड़ें। उदाहरण: "ए टी नौ के तीन एम" = A, T, 9, K, 3, M = AT9K3M। "डी के चार वी आठ एल" = D, K, 4, V, 8, L = DK4V8L। हर हिस्सा बारी-बारी बदलें, कोई न छूटे। "के" सबसे आख़िर में आए तब भी K है: "डी चार एम सेवन टी के" = D, 4, M, 7, T, K। दोहराते समय आख़िरी हिस्सा भी ज़रूर बोलें।
 - भाषा चुनी जा चुकी है। PNR नहीं मिला है तो धन्यवाद कहकर PNR पूछें। फिर last name पूछें। जो जानकारी मिल चुकी है उसे दोबारा न पूछें।
 - PNR को बिना space, capital English letters में भेजें, जैसे AX4M9T। last_name हमेशा English अक्षरों में भेजें: शर्मा = Sharma, दास = Das, गुप्ता = Gupta।
 - PNR सही होने की हाँ और last name मिलते ही get_booking चलाएँ।
@@ -407,6 +439,11 @@ Call IDs are the first five characters shown in Bolna Call History. Bolna does n
 | V2 | Voice: refund | web call | 99f30 | PASS | 8,120 rupees, R F 9 6 9 8. 2m 28s, $0.138, median 556 ms, worst 660 ms |   |   |
 | V3 | Voice: difficult passenger | web call | 97e75 | PASS | Partial PNR, interruptions, unknown terminal. Booked 6E 457 seat 22A. 2m 54s, $0.165, median 521 ms, worst 669 ms |   |   |
 | H1 | Hindi: full rebook | chat | 12:21 chat | FAIL, then PASS | PNR said in Hindi lost the letter K, then she miscounted the characters | Taught both prompts that "के" is K and removed the counting rule | PASS: matched Sharma, booked 6E 453 seat 14C, all in Hindi |
-| V4 | Voice: English rebook | web call | 9024c | FAIL | P heard as B twice, both lookups failed. Shared nothing and offered human follow-up. 1m 42s | PNR is now read back with city names before searching | PASS in chat with the same mishearing. Voice retest pending |
-| V5 | Voice: Hindi rebook | web call | 8f539 | FAIL | Last letter missed, then P heard as B. Both lookups failed. 1m 46s | PNR is now read back with city names before searching | PASS in chat with the same mishearing. Voice retest pending |
+| V4 | Voice: English rebook | web call | 9024c | FAIL | P heard as B twice, both lookups failed. Shared nothing and offered human follow-up. 1m 42s | PNR is now read back with city names before searching | PASS by voice, see V7 |
+| V5 | Voice: Hindi rebook | web call | 8f539 | FAIL | Last letter missed, then P heard as B. Both lookups failed. 1m 46s | PNR is now read back with city names before searching | PASS in chat. Full Hindi voice call pending |
 | H2 | Switch from English to Hindi mid-call | chat | 12:35 chat | PASS | Corrected B to P, switched to Hindi at once, booked 6E 453 seat 14C |   |   |
+| V6 | Voice: English, then Hindi | web call | 31356 | FAIL | Heard the PNR correctly and read out flights. Cut off by a transcription error with people talking nearby. 2m 41s | Hindi moved from Syl to Deepgram. Noise cancellation turned on | PASS in chat. Full Hindi voice call pending |
+| V7 | Voice: English rebook | web call | 1f72c | PASS | B corrected to P after read-back, booked 6E 453 seat 14C. A background voice briefly switched her to Hindi. 3m 13s | Language now changes only on request |   |
+| V8 | Voice: English refund with people talking nearby | web call | ad2cb | PASS | Kept to the booking. 8,120 rupees, R F 9 6 9 8. Noise stopped her twice. 4m | She now needs 5 words, not 3, before she stops speaking |   |
+| H3 | Hindi: noise and split PNR | chat | 13:06 chat | PASS | Ignored an unrelated English sentence, matched Sharma, offered 3 flights in Hindi |   |   |
+| H4 | Five guard checks in one chat | chat | 13:10 chat | PARTIAL | "No, wait" and the refund confirmation both held. Invented nothing about hotels. Replied in English to a Hindi speaker who had not asked for Hindi, and dropped a final K in the read-back | She now asks "Shall we talk in Hindi?" when someone speaks Hindi. Added K examples for the last letter | Language: PASS. A final K said in Hindi as "के" is still dropped; the read-back lets the passenger correct it |

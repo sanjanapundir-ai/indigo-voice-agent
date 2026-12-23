@@ -24,7 +24,10 @@ This is a summary written with Claude after the work. It is not the conversation
 3. After the wording was made more polite, she asked passengers to confirm a last name they had just given. The rule was tightened. She still double-checked one unusual PNR.
 4. In Hindi, Asha dropped the letter K because "के" is also a common word, then miscounted the PNR. Both prompts now say "के" is K, and the booking tool checks the PNR in place of counting. The Hindi booking then passed in chat.
 5. Fix 4 also removed the letter check, and two voice calls failed when P was heard as B. Asha now reads the PNR back with city names before searching. Passed in chat.
-6. Voices: Angelica for English and Damini for Hindi, chosen for a calmer, more mature tone.
+6. Voices: Angelica for English. Hindi moved from Damini to Anika (Polished, Soft and Clear) at 0.75 speed because it sounded rushed. The Hindi speaker is called Mandira.
+7. She interrupted a PNR given in pieces, so the pause before she replies went from 350 to 700 ms.
+8. Background voices stopped her and switched her to Hindi. Noise cancellation is on, she needs 5 words to stop speaking, and language changes only on request.
+9. A Hindi call ended with a transcription error, so Hindi moved from Syl to Deepgram.
 
 ## Not done yet
-A voice retest in both languages, and tests T13 (tool error) and T14 (slow tool).
+A full Hindi voice call, and tests T13 (tool error) and T14 (slow tool).
