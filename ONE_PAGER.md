@@ -34,10 +34,10 @@ At 1 lakh calls a month that is about Rs 20 lakh. A Rs 5 lakh setup is earned ba
 **Buyer:** IndiGo's head of customer support. **Pilot:** four weeks on one route. **Go:** 6 in 10 calls finished without a human and no wrong bookings. **Stop:** any booking changed without a yes, or details shared with the wrong person.
 
 ## Tests
-17 of 19 English test cases passed, 16 in chat and one by voice, after one fix. Not run: a forced tool error and a slow tool. Eight voice calls were tried to the end: five finished, two failed because P was heard as B, and one was cut off by a transcription error. Since then Asha reads the PNR back with city names, noise cancellation is on, and Hindi uses Deepgram. English rebooking and refund then both passed by voice. Hindi has passed in chat; a full Hindi voice call is pending.
+17 of 19 English test cases passed, 16 in chat and one by voice, after one fix. Not run: a forced tool error and a slow tool. Eight voice calls were tried to the end: five finished, two failed because P was heard as B, and one was cut off by a transcription error. Since then Asha reads the PNR back with city names and noise cancellation is on. Rebooking and refund then both passed by voice. Hindi was tried and removed because it was not reliable enough by voice. The brief does not ask for it.
 
 ## Known limits
 - The safety rules are in the prompt. IndiGo's own system should enforce them too.
-- English and Hindi only.
+- English only.
 - GPT-4.1 mini retires on Bolna on 31 December 2026, so the model must be changed and retested.
 - No live transfer and no Telegram message. Asha says a human agent will reach out, and the request stays in the Bolna transcript.

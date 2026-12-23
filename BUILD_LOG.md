@@ -28,6 +28,7 @@ This is a summary written with Claude after the work. It is not the conversation
 7. She interrupted a PNR given in pieces, so the pause before she replies went from 350 to 700 ms.
 8. Background voices stopped her and switched her to Hindi. Noise cancellation is on, she needs 5 words to stop speaking, and language changes only on request.
 9. A Hindi call ended with a transcription error, so Hindi moved from Syl to Deepgram.
+10. Hindi was removed at the end. It caused language mixing, dropped letters and cut-off calls, no full Hindi voice call had finished, and the brief does not ask for it.
 
 ## Not done yet
-A full Hindi voice call, and tests T13 (tool error) and T14 (slow tool).
+Tests T13 (tool error) and T14 (slow tool).
