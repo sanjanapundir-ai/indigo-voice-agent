@@ -59,6 +59,10 @@ Eight voice calls were tried to the end: five finished, two failed because P was
 - The rules on verification, confirmation and rebook or refund are enforced by the prompt and tool descriptions, not by code. The mock API is the only hard check.
 - English only.
 
+## Demo
+
+[Listen to a refund call, 2m 26s](https://github.com/sanjanapundir-ai/indigo-voice-agent/blob/main/Demo%20recording.mp4). Pitch deck: `Pitch deck.pdf`.
+
 ## Try it
 
 | PNR | Last name | Use it for |
